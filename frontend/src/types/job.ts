@@ -1,0 +1,3 @@
+export type JobStatus = 'DRAFT' | 'ACTIVE' | 'CLOSED' | 'EXPIRED';
+export type Job = { _id: string; recruiterId: string; title: string; companyName: string; description: string; requiredSkills: string[]; preferredSkills: string[]; experienceLevel: string; location: string; employmentType: string; workMode: string; salaryMin?: number; salaryMax?: number; currency: string; noticePeriod?: string; companyRating?: number; education?: string; deadline: string; status: JobStatus; createdAt: string; updatedAt: string };
+export type JobListResponse = { success: boolean; data: Job[]; meta: { page: number; limit: number; total: number; totalPages: number } };
