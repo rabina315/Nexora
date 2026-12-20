@@ -88,14 +88,17 @@ npm run dev
 
 ### Backend on Render (`render.yaml` + `backend-python/Dockerfile`)
 1. Connect this repository in Render using the root `render.yaml` blueprint (or create a Docker Web Service with `rootDir: backend-python`).
-2. Configure the secret environment variables in Render:
+2. Configure the environment variables in Render:
    - `MONGODB_URI`, `MONGODB_DATABASE`
-   - `FRONTEND_URL` (your deployed Vercel URL, e.g. `https://hireai.vercel.app`)
+   - `FRONTEND_URL=https://www.nexorajobsai.com` (add other exact origins, comma-separated, only if needed)
    - `GEMINI_API_KEY` (and `GEMINI_MODEL=gemini-2.5-flash`)
    - Optional n8n variables (`N8N_APPLICATION_WEBHOOK_URL`, `N8N_STATUS_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET`)
-3. Render automatically builds `backend-python/Dockerfile` and monitors `/api/v1/health`.
+3. Add `api.nexorajobsai.com` as a custom domain to the Render service, then create the DNS record Render requests. Wait for TLS provisioning and verify `https://api.nexorajobsai.com/api/v1/health`.
+4. Render automatically builds `backend-python/Dockerfile` and monitors `/api/v1/health`.
 
 ### Frontend on Vercel (`frontend/vercel.json`)
 1. Import the repository in Vercel with **Root Directory** set to `frontend`.
-2. Set `VITE_API_BASE_URL` to your deployed Render API URL (including `/api/v1`, e.g. `https://hireai-api.onrender.com/api/v1`).
-3. `frontend/vercel.json` rewrites all routes to `/index.html` so client-side React Router paths never 404 on refresh.
+2. Set the Production environment variable `VITE_API_BASE_URL=https://api.nexorajobsai.com/api/v1`. Vite embeds this value at build time; redeploy after changing it.
+3. Add `www.nexorajobsai.com` as a Vercel project domain and configure the DNS records shown in Vercel for your DNS provider. Use the Vercel dashboard as the source of truth for the required record values.
+4. `frontend/vercel.json` rewrites all routes to `/index.html` so client-side React Router paths never 404 on refresh.
+5. `FRONTEND_URL` on Render must include the exact frontend origin `https://www.nexorajobsai.com` for credentialed CORS and refresh-cookie requests. The Render blueprint sets this origin and enables secure cookies.

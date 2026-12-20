@@ -1,16 +1,22 @@
-# React + Vite
+# NEXORA Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript, and Vite frontend for the NEXORA career and recruiting workspace.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
-## React Compiler
+The local API URL in `.env.example` points to `http://127.0.0.1:8000/api/v1`. See the root [README](../README.md) for backend setup, environment variables, and deployment instructions.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Vercel deployment
 
-## Expanding the Oxlint configuration
+- Set the Vercel project Root Directory to `frontend`.
+- Add `www.nexorajobsai.com` as a project domain and configure its DNS using the values Vercel provides.
+- Set Production environment variable `VITE_API_BASE_URL` to `https://api.nexorajobsai.com/api/v1`.
+- Redeploy after changing environment variables; Vite includes this API URL in the built frontend.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`vercel.json` sends app routes to `index.html` so client-side routes work when opened directly or refreshed.

@@ -18,7 +18,9 @@ services:
       - key: JWT_EXPIRES_IN
         value: 15m
       - key: FRONTEND_URL
-        sync: false
+        value: https://www.nexorajobsai.com
+      - key: COOKIE_SECURE
+        value: "true"
       - key: UPLOAD_DIR
         value: /app/uploads/resumes
       - key: GEMINI_API_KEY

@@ -1,9 +1,13 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
-const configuredApiUrl =
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1';
 const localFrontend =
-  typeof window !== 'undefined' && window.location.hostname === 'localhost';
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const configuredApiUrl =
+  import.meta.env.VITE_API_BASE_URL ??
+  (localFrontend
+    ? 'http://localhost:8000/api/v1'
+    : 'https://api.nexorajobsai.com/api/v1');
 
 // Keep local HttpOnly refresh cookies same-site when Vite is opened on localhost.
 export const API_URL = localFrontend

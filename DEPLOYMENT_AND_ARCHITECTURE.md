@@ -22,15 +22,16 @@ Browser
 
 ## Domains, reverse proxy, and refresh cookies
 
-Use HTTPS everywhere. A recommended same-origin arrangement is:
+Use HTTPS everywhere. For this deployment, serve the SPA at `https://www.nexorajobsai.com` and the API at `https://api.nexorajobsai.com`. These are separate origins but same-site subdomains:
 
-1. Serve the SPA at `https://hireai.example.com`.
-2. Configure a reverse proxy for `https://hireai.example.com/api/v1/*` to the FastAPI service, preserving the path and forwarding the original host and scheme.
-3. Set `VITE_API_BASE_URL=https://hireai.example.com/api/v1` in Vercel and configure the backend `FRONTEND_URL=https://hireai.example.com`.
-4. Set `COOKIE_SECURE=true` in the API environment. The refresh cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, and scoped to `/api/v1/auth`; frontend JavaScript must not read or write it.
-5. Keep `allow_credentials` enabled only with the explicit frontend origin. Never use a wildcard CORS origin with credentialed requests.
+1. Add `www.nexorajobsai.com` to the Vercel project and `api.nexorajobsai.com` to the Render web service. Apply the DNS records provided by each platform at your DNS provider; avoid guessing CNAME targets, since the platform dashboard shows the correct values for the project.
+2. Set the Vercel Production environment variable `VITE_API_BASE_URL=https://api.nexorajobsai.com/api/v1`. This is a public API URL, not a secret. Vite embeds it at build time, so redeploy after changing it.
+3. Set Render `FRONTEND_URL=https://www.nexorajobsai.com` and `COOKIE_SECURE=true`. The `render.yaml` blueprint supplies these values. Add any additional frontend origins as exact comma-separated origins only when needed.
+4. The refresh cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, and scoped to `/api/v1/auth`; frontend JavaScript must not read or write it. The API client sends credentials for refresh requests.
+5. Keep `allow_credentials` enabled only with explicit frontend origins. Never use a wildcard CORS origin with credentialed requests. The apex `https://nexorajobsai.com` is not allowed unless you add it explicitly to `FRONTEND_URL`.
+6. Verify `https://api.nexorajobsai.com/api/v1/health` after Render provisions its domain and TLS certificate.
 
-If frontend and API are separate subdomains (for example `app.hireai.example.com` and `api.hireai.example.com`), they are same-site when they share the same registrable domain and HTTPS scheme, although they are cross-origin. Set the exact frontend origin in `FRONTEND_URL`, use `withCredentials` for refresh requests, retain `SameSite=Lax; Secure; HttpOnly`, and avoid widening the cookie `Domain` unless there is a specific cross-subdomain need. Confirm the proxy/load balancer forwards HTTPS correctly; do not weaken the cookie to `SameSite=None` as a workaround for a misconfigured origin.
+Vercel Preview deployments use different origins and are not included in the production CORS allowlist by default. To test previews against this API, add a specific trusted preview origin to Render `FRONTEND_URL`, or use a separate staging API and frontend domain. Do not use wildcard origins with credentials.
 
 Configure SPA fallback routing on Vercel so direct navigation to React Router paths returns the app entry point. Configure the API proxy so it does not rewrite, remove, or duplicate `/api/v1`.
 
